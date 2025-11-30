@@ -4,37 +4,39 @@ package sorting
 // Разделяет массив на части относительно опорного элемента
 // Применение: стандартная сортировка в большинстве языков, для больших массивов
 func QuickSort(arr []int) []int {
+	// Базовый случай: если массив пустой или из одного элемента, он уже отсортирован
 	if len(arr) < 2 {
 		return arr
 	}
 
-	result := make([]int, len(arr))
-	copy(result, arr)
+	// Выбираем опорный элемент (pivot) - берем просто середину массива
+	pivotIndex := len(arr) / 2
+	pivot := arr[pivotIndex] // значение опорного элемента
 
-	var sort func([]int)
-	sort = func(arr []int) {
-		if len(arr) < 2 {
-			return
+	// Создаем три слайса для элементов:
+	less := []int{}    // элементы МЕНЬШЕ опорного
+	equal := []int{}   // элементы РАВНЫЕ опорному
+	greater := []int{} // элементы БОЛЬШЕ опорного
+
+	// Распределяем все элементы по трем категориям
+	for _, num := range arr {
+		if num < pivot {
+			less = append(less, num) // меньше опорного - в левую часть
+		} else if num == pivot {
+			equal = append(equal, num) // равные опорному - в середину
+		} else {
+			greater = append(greater, num) // больше опорного - в правую часть
 		}
-
-		left, right := 0, len(arr)-1
-		pivot := arr[0]
-
-		for i := 1; i <= right; {
-			if arr[i] < pivot {
-				arr[i], arr[left] = arr[left], arr[i]
-				left++
-				i++
-			} else {
-				arr[i], arr[right] = arr[right], arr[i]
-				right--
-			}
-		}
-
-		sort(arr[:left])
-		sort(arr[left+1:])
 	}
 
-	sort(result)
+	// Рекурсивно сортируем левую и правую части,
+	// а равные уже отсортированы (они все одинаковые)
+	less = QuickSort(less)       // сортируем элементы меньше опорного
+	greater = QuickSort(greater) // сортируем элементы больше опорного
+
+	// Собираем результат: левая часть + равные + правая часть
+	result := append(less, equal...)
+	result = append(result, greater...)
+
 	return result
 }
